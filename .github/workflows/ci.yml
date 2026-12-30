@@ -1,0 +1,75 @@
+name: Talentra CI (DDD Lifecycle Verification)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: talentra
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_local_only_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGDATABASE: talentra
+      PGUSER: postgres
+      PGPASSWORD: ci_local_only_password
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Lint & syntax check (Step 43)
+        run: |
+          bash -n setup_and_run.sh
+          ruff check .
+          python -m py_compile seed_talentra.py talentra_api.py talentra_app.py scripts/*.py tests/*.py
+
+      - name: Apply versioned migrations V001 & V002 (Step 21)
+        run: |
+          psql -v ON_ERROR_STOP=1 -f migrations/V001__baseline_schema.sql
+          psql -v ON_ERROR_STOP=1 -f migrations/V002__state_machine_and_quarantine.sql
+
+      - name: Seed database twice for idempotency (Step 24)
+        run: |
+          python seed_talentra.py
+          python seed_talentra.py
+
+      - name: Reconcile DW mart & check dictionary/traceability drift (Steps 19, 30, 34)
+        run: |
+          python scripts/reconcile_dw.py
+          python scripts/generate_data_dictionary.py --check
+          python scripts/build_traceability.py --check
+
+      - name: Run automated pytest suites (Steps 15, 20, 26-28, 40-41, 44)
+        run: pytest -v --tb=short
+
+      - name: Rehearse V002 rollback and re-apply (Step 45)
+        run: |
+          psql -v ON_ERROR_STOP=1 -f migrations/rollback_V002.sql
+          psql -v ON_ERROR_STOP=1 -f migrations/V002__state_machine_and_quarantine.sql

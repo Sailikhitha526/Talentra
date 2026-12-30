@@ -1,0 +1,123 @@
+{
+  "project": "Talentra — Job Search & Demand Management Platform",
+  "owner": "Northbridge Workforce Systems",
+  "items": [
+    {
+      "req_id": "REQ-01",
+      "story_id": "US-01",
+      "entities": ["ENT-01:employer_organisation"],
+      "rules": ["DR-01"],
+      "tests": ["TC-DQ-01", "TC-API-01"],
+      "code": ["phase1_schema.sql", "talentra_api.py"],
+      "kpis": ["KPI-01"]
+    },
+    {
+      "req_id": "REQ-02",
+      "story_id": "US-02",
+      "entities": ["ENT-02:job_requirement"],
+      "rules": ["BR-03", "DR-02"],
+      "tests": ["TC-BR03-01", "TC-BR03-02", "TC-DR02-01"],
+      "code": ["phase1_schema.sql", "talentra_api.py", "talentra_app.py"],
+      "kpis": ["KPI-01"]
+    },
+    {
+      "req_id": "REQ-03",
+      "story_id": "US-03",
+      "entities": ["ENT-02:job_requirement"],
+      "rules": ["BR-04"],
+      "tests": ["TC-BR04-01", "TC-BR04-02"],
+      "code": ["phase1_schema.sql", "talentra_api.py", "talentra_app.py"],
+      "kpis": ["KPI-02"]
+    },
+    {
+      "req_id": "REQ-04",
+      "story_id": "US-04",
+      "entities": ["ENT-03:candidate_profile"],
+      "rules": ["DR-03"],
+      "tests": ["TC-DQ-02", "TC-API-02"],
+      "code": ["phase1_schema.sql", "talentra_api.py"],
+      "kpis": ["KPI-03"]
+    },
+    {
+      "req_id": "REQ-05",
+      "story_id": "US-05",
+      "entities": ["ENT-04:application"],
+      "rules": ["DR-04", "BR-12"],
+      "tests": ["TC-BR12-01", "TC-BR12-02", "TC-DR04-01"],
+      "code": ["phase1_schema.sql", "migrations/V002__state_machine_and_quarantine.sql"],
+      "kpis": ["KPI-04", "KPI-05"]
+    },
+    {
+      "req_id": "REQ-06",
+      "story_id": "US-06",
+      "entities": ["ENT-05:user_block", "ENT-03:candidate_profile"],
+      "rules": ["BR-05", "DR-05"],
+      "tests": ["TC-BR05-01", "TC-BR05-02", "TC-BR05-03", "TC-BR05-04"],
+      "code": ["phase2_schema.sql", "talentra_api.py", "talentra_app.py"],
+      "kpis": ["KPI-06"]
+    },
+    {
+      "req_id": "REQ-07",
+      "story_id": "US-07",
+      "entities": ["ENT-06:consultant_engagement"],
+      "rules": ["DR-06"],
+      "tests": ["TC-DR06-01"],
+      "code": ["phase2_schema.sql", "seed_talentra.py"],
+      "kpis": ["KPI-02"]
+    },
+    {
+      "req_id": "REQ-08",
+      "story_id": "US-08",
+      "entities": ["ENT-07:interview_schedule", "ENT-08:offer_record"],
+      "rules": ["DR-08"],
+      "tests": ["TC-DR08-01"],
+      "code": ["phase2_schema.sql", "seed_talentra.py"],
+      "kpis": ["KPI-05"]
+    },
+    {
+      "req_id": "REQ-09",
+      "story_id": "US-09",
+      "entities": ["ENT-09:wallet_ledger"],
+      "rules": ["BR-11", "DR-07"],
+      "tests": ["TC-BR11-01", "TC-BR11-02"],
+      "code": ["phase2_schema.sql", "test_queries.sql"],
+      "kpis": ["KPI-07"]
+    },
+    {
+      "req_id": "REQ-10",
+      "story_id": "US-10",
+      "entities": ["ENT-10:notification_log", "ENT-11:audit_event"],
+      "rules": ["NFR-06"],
+      "tests": ["TC-DQ-03"],
+      "code": ["phase3_schema.sql", "seed_talentra.py"],
+      "kpis": ["KPI-06"]
+    },
+    {
+      "req_id": "REQ-11",
+      "story_id": "US-11",
+      "entities": ["ENT-12:dw_dim_organisation", "ENT-13:dw_dim_status", "ENT-14:dw_fact_application"],
+      "rules": ["DR-09", "MOD-11"],
+      "tests": ["TC-DW-01", "TC-DW-02"],
+      "code": ["phase3_schema.sql", "scripts/reconcile_dw.py", "talentra_api.py", "talentra_app.py"],
+      "kpis": ["KPI-04", "KPI-05"]
+    },
+    {
+      "req_id": "REQ-12",
+      "story_id": "US-12",
+      "entities": ["ENT-01:employer_organisation", "ENT-02:job_requirement", "ENT-03:candidate_profile", "ENT-14:dw_fact_application"],
+      "rules": ["NFR-01", "NFR-02", "NFR-05", "NFR-09", "NFR-10"],
+      "tests": ["TC-API-03", "TC-SEC-01", "TC-NFR-01", "TC-NFR-02", "TC-NFR-09"],
+      "code": ["talentra_api.py", "talentra_app.py"],
+      "kpis": ["KPI-01", "KPI-02", "KPI-03", "KPI-04"]
+    },
+    {
+      "req_id": "REQ-13",
+      "story_id": "US-13",
+      "entities": ["ENT-15:ingestion_run", "ENT-16:ingestion_quarantine"],
+      "rules": ["NFR-08"],
+      "tests": ["TC-ING-01"],
+      "code": ["migrations/V002__state_machine_and_quarantine.sql", "scripts/ingest_pipeline.py", "scripts/generate_data_profile.py"],
+      "kpis": ["KPI-08"]
+    }
+  ]
+}
